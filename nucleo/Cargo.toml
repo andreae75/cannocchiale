@@ -1,0 +1,10 @@
+[package]
+name = "cannocchiale-nucleo"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+anyhow = "1"
+hayro = "0.8"
+rustbox = { git = "https://github.com/andreae75/rustbox" }
