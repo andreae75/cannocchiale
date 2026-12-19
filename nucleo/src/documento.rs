@@ -3,10 +3,18 @@ use std::path::Path;
 use anyhow::{Context, Result, bail};
 use hayro::hayro_interpret::InterpreterSettings;
 use hayro::hayro_syntax::{LoadPdfError, Pdf};
+use hayro::vello_cpu::Pixmap;
 use hayro::vello_cpu::color::palette::css::WHITE;
 use hayro::{PixmapSettings, RenderCache, RenderSettings, render};
 
 use crate::{Testo, t};
+
+/// Una pagina in pixel, quattro byte l'uno (rosso, verde, blu, 255), dalla prima riga in giù.
+pub struct Immagine {
+    pub larga: usize,
+    pub alta: usize,
+    pub rgba: Vec<u8>,
+}
 
 /// Un PDF aperto.
 pub struct Documento {
@@ -45,18 +53,34 @@ impl Documento {
 
     /// La pagina come PNG su fondo bianco, con `pixel_per_punto` pixel per ogni punto tipografico.
     pub fn immagine(&self, pagina: usize, pixel_per_punto: f32) -> Vec<u8> {
-        let disegno = render(
+        self.disegna(pagina, pixel_per_punto, pixel_per_punto)
+            .into_png()
+            .unwrap_or_default()
+    }
+
+    /// La pagina in pixel su fondo bianco, per la stampa: le stampanti possono avere
+    /// più punti in un verso che nell'altro.
+    pub fn pixel(&self, pagina: usize, per_punto_x: f32, per_punto_y: f32) -> Immagine {
+        let disegno = self.disegna(pagina, per_punto_x, per_punto_y);
+        Immagine {
+            larga: disegno.width().into(),
+            alta: disegno.height().into(),
+            rgba: disegno.data_as_u8_slice().to_vec(),
+        }
+    }
+
+    fn disegna(&self, pagina: usize, x_scale: f32, y_scale: f32) -> Pixmap {
+        render(
             &self.pdf.pages()[pagina],
             &RenderCache::new(),
             &self.impostazioni,
             &RenderSettings::default(),
             &PixmapSettings {
-                x_scale: pixel_per_punto,
-                y_scale: pixel_per_punto,
+                x_scale,
+                y_scale,
                 bg_color: WHITE,
             },
-        );
-        disegno.into_png().unwrap_or_default()
+        )
     }
 }
 

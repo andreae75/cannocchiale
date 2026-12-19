@@ -22,12 +22,19 @@ vedono, così anche un PDF di centinaia di pagine si apre subito e occupa poca m
 | Aprire | Trascinare il file sulla finestra, Ctrl+O, o «Apri con» |
 | Scorrere | Rotella, barre di scorrimento, PagSu/PagGiù |
 | Ingrandire / rimpicciolire | Ctrl+rotella, Ctrl+ e Ctrl−; Ctrl+0 torna alla larghezza della finestra |
+| Stampare | Ctrl+P |
 | Rileggere il file se è cambiato | F5 |
 | Schermo intero | F11 o Alt+Invio; Esc per uscire |
 
+## Stampa
+
+Il dialogo è quello di Windows: stampante, pagine, copie, fronte e retro. Le pagine escono a
+grandezza vera, rimpicciolite solo se non stanno nel foglio; quelle larghe girano il foglio da sole.
+Alla stampante arrivano come immagini a 300 punti per pollice, non come testo.
+
 ## Cosa non fa
 
-Niente modifica, firma, moduli o ricerca nel testo: solo guardare. I PDF protetti da una password
+Niente modifica, firma, moduli o ricerca nel testo: solo guardare e stampare. I PDF protetti da una password
 vera non si aprono; quelli solo «protetti dalla stampa» sì.
 
 ## Lingue

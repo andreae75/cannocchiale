@@ -34,6 +34,8 @@ pub enum Comando {
     Esci,
     /// Ctrl+O.
     Apri,
+    /// Ctrl+P.
+    Stampa,
     /// F5: rilegge il file, se nel frattempo è cambiato.
     Ricarica,
     /// Un file trascinato sulla finestra.
@@ -90,7 +92,7 @@ unsafe fn rilasciato(rilascio: HDROP) -> Option<PathBuf> {
 }
 
 /// La finestra principale di questo thread (quella visibile).
-fn finestra() -> Option<HWND> {
+pub fn finestra() -> Option<HWND> {
     unsafe extern "system" fn una(h: HWND, trovata: LPARAM) -> BOOL {
         unsafe {
             if IsWindowVisible(h).as_bool() {
@@ -149,6 +151,7 @@ fn comando(m: &MSG) -> Option<Comando> {
                 VK_OEM_MINUS | VK_SUBTRACT if ctrl => Some(Comando::ZoomMeno),
                 VIRTUAL_KEY(0x30) | VK_NUMPAD0 if ctrl => Some(Comando::ZoomVia),
                 VIRTUAL_KEY(0x4F) if ctrl => Some(Comando::Apri),
+                VIRTUAL_KEY(0x50) if ctrl => Some(Comando::Stampa),
                 _ => None,
             }
         }

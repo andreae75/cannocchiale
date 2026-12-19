@@ -13,6 +13,7 @@ path = "src/main.rs"
 winresource = "0.1"
 
 [target.'cfg(windows)'.dependencies]
+anyhow = "1"
 cannocchiale-nucleo = { path = "../nucleo" }
 rfd = "0.15"
 rustbox = { git = "https://github.com/andreae75/rustbox" }
@@ -22,8 +23,12 @@ windows-reactor = "0.100"
 version = "0.62"
 features = [
     "Win32_Graphics_Gdi",
+    "Win32_Storage_Xps",
+    "Win32_System_Com",
     "Win32_System_LibraryLoader",
+    "Win32_System_Memory",
     "Win32_System_Threading",
+    "Win32_UI_Controls_Dialogs",
     "Win32_UI_HiDpi",
     "Win32_UI_Input_KeyboardAndMouse",
     "Win32_UI_Shell",

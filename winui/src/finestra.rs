@@ -11,11 +11,12 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, mpsc};
 use std::time::Duration;
 
-use cannocchiale_nucleo::lingua::n_pagine;
+use cannocchiale_nucleo::lingua::{n_pagine, stampo};
 use cannocchiale_nucleo::{Documento, Testo, t};
 use windows_reactor::*;
 
 use crate::sistema::{self, Comando};
+use crate::stampa;
 
 const SFONDO: Color = Color::argb(255, 40, 40, 40);
 /// Pixel per punto tipografico: 2,5 = 180 dpi, nitido anche ingrandito di un po'.
@@ -34,11 +35,14 @@ struct Pagina {
     immagine: Option<EncodedImage>,
 }
 
-/// Quello che manda il thread che disegna. `u64` è il numero del documento:
+/// Quello che mandano i thread che disegnano e stampano. `u64` è il numero del documento:
 /// le pagine di un documento chiuso nel frattempo si buttano.
 enum Disegno {
     Aperto(u64, Result<Vec<(f64, f64)>, String>),
     Pagina(u64, usize, Vec<u8>),
+    /// La pagina che si sta stampando, e quante sono.
+    Stampo(usize, usize),
+    Stampato(Result<(), String>),
 }
 
 #[derive(Clone)]
@@ -66,7 +70,10 @@ struct Cannocchiale {
     numero: Arc<AtomicU64>,
     pagine: Rc<Vec<Pagina>>,
     apro: bool,
-    errore: Option<String>,
+    /// Il titolo e la spiegazione.
+    errore: Option<(Testo, String)>,
+    /// C'è una stampa in corso (o il suo dialogo): la pagina e quante sono.
+    stampa: Option<(usize, usize)>,
     intero: bool,
     /// 1 = le pagine larghe quanto la finestra (fino a `LARGHEZZA_MASSIMA`).
     zoom: f64,
@@ -112,6 +119,28 @@ impl Cannocchiale {
         });
     }
 
+    fn stampa(&mut self) {
+        let (None, Some(percorso)) = (self.stampa, self.percorso.clone()) else {
+            return;
+        };
+        if self.pagine.is_empty() {
+            return;
+        }
+        self.stampa = Some((0, 0));
+        self.errore = None;
+        let padrona = sistema::finestra().map_or(0, |h| h.0 as isize);
+        let manda = self.manda.clone();
+        std::thread::spawn(move || {
+            let nome = percorso.file_name().unwrap_or_default().to_string_lossy();
+            let esito = Documento::apri(&percorso).and_then(|d| {
+                stampa::stampa(padrona, &d, &nome, |pagina, quante| {
+                    let _ = manda.send(Disegno::Stampo(pagina, quante));
+                })
+            });
+            let _ = manda.send(Disegno::Stampato(esito.map_err(|e| format!("{e:#}"))));
+        });
+    }
+
     fn zooma(&mut self, zoom: f64) {
         let zoom = zoom.clamp(0.4, 4.0);
         self.zoom = if (zoom - 1.0).abs() < 0.05 { 1.0 } else { zoom };
@@ -129,6 +158,7 @@ impl Cannocchiale {
                 }
             }
             Comando::Apri => Self::scegli(contesto),
+            Comando::Stampa => self.stampa(),
             Comando::Ricarica => {
                 if let Some(p) = self.percorso.clone() {
                     self.apri(p);
@@ -186,7 +216,14 @@ impl Cannocchiale {
             }
             Disegno::Aperto(_, Err(e)) => {
                 self.apro = false;
-                self.errore = Some(e);
+                self.errore = Some((Testo::NonSiApre, e));
+            }
+            Disegno::Stampo(pagina, quante) => self.stampa = Some((pagina, quante)),
+            Disegno::Stampato(esito) => {
+                self.stampa = None;
+                if let Err(e) = esito {
+                    self.errore = Some((Testo::NonStampa, e));
+                }
             }
             Disegno::Pagina(_, i, png) => {
                 if let Some(p) = Rc::make_mut(&mut self.pagine).get_mut(i) {
@@ -275,13 +312,14 @@ impl Cannocchiale {
                         .into(),
                     None => View::empty(),
                 };
-                Border::new()
+                // Tutte larghe uguali, così quelle più strette stanno al centro.
+                Grid::new().width(larga * scala).children((Border::new()
                     .background(Color::argb(255, 255, 255, 255))
                     .horizontal_alignment(HorizontalAlignment::Center)
                     .margin(Thickness::new(0.0, 0.0, 0.0, STACCO))
                     .width(p.larga * scala)
                     .height(p.alta * scala)
-                    .content(foglio)
+                    .content(foglio),))
             },
         );
         // Una chiave per documento: un PDF nuovo riparte dall'inizio, non da dove era il vecchio.
@@ -305,7 +343,7 @@ impl Cannocchiale {
             .as_deref()
             .and_then(Path::file_name)
             .map_or(String::new(), |n| n.to_string_lossy().into_owned());
-        let stato = if self.pagine.is_empty() {
+        let mut stato = if self.pagine.is_empty() {
             String::new()
         } else {
             format!(
@@ -314,6 +352,9 @@ impl Cannocchiale {
                 self.zoom * 100.0
             )
         };
+        if let Some((pagina @ 1.., quante)) = self.stampa {
+            stato = format!("{stato} · {}", stampo(pagina, quante));
+        }
         let cmd = |c: Comando| vista.message(Messaggio::Clic(c));
         Border::new()
             .grid_row(2)
@@ -371,6 +412,11 @@ impl Cannocchiale {
                             .grid_column(2)
                             .children((
                                 Self::pulsante(
+                                    Symbol::Print,
+                                    t(Testo::Stampa),
+                                    cmd(Comando::Stampa),
+                                ),
+                                Self::pulsante(
                                     Symbol::Refresh,
                                     t(Testo::Ricarica),
                                     cmd(Comando::Ricarica),
@@ -412,6 +458,7 @@ impl Component for Cannocchiale {
             pagine: Rc::default(),
             apro: false,
             errore: None,
+            stampa: None,
             intero: false,
             zoom: 1.0,
             area: (900.0, 1000.0),
@@ -477,9 +524,9 @@ impl Component for Cannocchiale {
         vista.window_visuals(WindowVisuals::new().client_size(900.0, 1000.0));
 
         let errore: View = match &self.errore {
-            Some(e) => InfoBar::new()
+            Some((titolo, e)) => InfoBar::new()
                 .severity(InfoBarSeverity::Error)
-                .title(t(Testo::NonSiApre))
+                .title(t(*titolo))
                 .message(e.clone())
                 .is_open(true)
                 .is_closable(true)
@@ -530,4 +577,5 @@ pub fn avvia() {
     if let Err(e) = App::run_component::<Cannocchiale>(()) {
         eprintln!("Impossibile aprire la finestra: {e}");
     }
+    stampa::aspetta_la_fine();
 }

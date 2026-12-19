@@ -10,6 +10,8 @@ pub enum Testo {
     CosaApre,
     ApriDocumento,
     Apri,
+    Stampa,
+    NonStampa,
     Ricarica,
     SchermoIntero,
     Ingrandisci,
@@ -59,6 +61,22 @@ pub fn t(testo: Testo) -> &'static str {
             Es => "Abrir (Ctrl+O)",
             Fr => "Ouvrir (Ctrl+O)",
             Pt => "Abrir (Ctrl+O)",
+        },
+        Stampa => match l {
+            It => "Stampa (Ctrl+P)",
+            En => "Print (Ctrl+P)",
+            De => "Drucken (Strg+P)",
+            Es => "Imprimir (Ctrl+P)",
+            Fr => "Imprimer (Ctrl+P)",
+            Pt => "Imprimir (Ctrl+P)",
+        },
+        NonStampa => match l {
+            It => "Non riesco a stampare il documento",
+            En => "Can't print the document",
+            De => "Das Dokument lässt sich nicht drucken",
+            Es => "No se puede imprimir el documento",
+            Fr => "Impossible d'imprimer le document",
+            Pt => "Não é possível imprimir o documento",
         },
         Ricarica => match l {
             It => "Ricarica (F5)",
@@ -148,6 +166,18 @@ pub fn t(testo: Testo) -> &'static str {
             Fr => "Réglages (Plancia)",
             Pt => "Definições (Plancia)",
         },
+    }
+}
+
+/// «Stampo 3 di 12»
+pub fn stampo(pagina: usize, quante: usize) -> String {
+    match lingua() {
+        Lingua::It => format!("Stampo {pagina} di {quante}"),
+        Lingua::En => format!("Printing {pagina} of {quante}"),
+        Lingua::De => format!("Drucke {pagina} von {quante}"),
+        Lingua::Es => format!("Imprimiendo {pagina} de {quante}"),
+        Lingua::Fr => format!("Impression {pagina} sur {quante}"),
+        Lingua::Pt => format!("A imprimir {pagina} de {quante}"),
     }
 }
 

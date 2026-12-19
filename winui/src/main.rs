@@ -7,6 +7,8 @@
 mod finestra;
 #[cfg(windows)]
 mod sistema;
+#[cfg(windows)]
+mod stampa;
 
 #[cfg(windows)]
 fn main() {

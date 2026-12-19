@@ -316,6 +316,7 @@ dependencies = [
 name = "cannocchiale-winui"
 version = "0.1.0"
 dependencies = [
+ "anyhow",
  "cannocchiale-nucleo",
  "rfd",
  "rustbox",

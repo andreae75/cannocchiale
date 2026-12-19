@@ -5,5 +5,5 @@
 mod documento;
 pub mod lingua;
 
-pub use documento::Documento;
+pub use documento::{Documento, Immagine};
 pub use lingua::{Testo, t};
