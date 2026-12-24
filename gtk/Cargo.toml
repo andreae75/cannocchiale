@@ -1,0 +1,15 @@
+[package]
+name = "cannocchiale-gtk"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Cannocchiale per Linux: visualizzatore di documenti PDF in GTK4"
+
+[[bin]]
+name = "cannocchiale"
+path = "src/main.rs"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+cannocchiale-nucleo = { path = "../nucleo" }
+rustbox = { git = "https://github.com/andreae75/rustbox" }
+gtk = { version = "0.11.5", package = "gtk4", features = ["v4_12"] }

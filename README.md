@@ -10,7 +10,7 @@ Fa parte di **[Rustbox](https://github.com/andreae75/rustbox)**, una raccolta di
 che seguono le stesse regole.
 
 Come gli altri: una parte comune (`nucleo/`, il PDF e i testi in sei lingue) e una finestra per
-sistema. C'è quella per Windows (`winui/`, WinUI 3); quella GTK4 per Linux e Mac è da fare.
+sistema. C'è quella per Windows (`winui/`, WinUI 3) e quella per Linux (`gtk/`, GTK4); per il Mac è da fare.
 
 Le pagine si disegnano in sottofondo, dalla prima all'ultima; la finestra crea solo quelle che si
 vedono, così anche un PDF di centinaia di pagine si apre subito e occupa poca memoria.
@@ -28,7 +28,7 @@ vedono, così anche un PDF di centinaia di pagine si apre subito e occupa poca m
 
 ## Stampa
 
-Il dialogo è quello di Windows: stampante, pagine, copie, fronte e retro. Le pagine escono a
+Il dialogo è quello del sistema (Windows o GTK): stampante, pagine, copie, fronte e retro. Le pagine escono a
 grandezza vera, rimpicciolite solo se non stanno nel foglio; quelle larghe girano il foglio da sole.
 Alla stampante arrivano come immagini a 300 punti per pollice, non come testo.
 
@@ -52,5 +52,9 @@ copia aperta».
 
 `cargo build --release -p cannocchiale-winui` produce un solo `Cannocchiale.exe`, che usa il
 Windows App Runtime 2 già installato; va con gli altri programmi di Rustbox nella stessa cartella.
+
+Su Linux (GTK4) `./installa.sh` lo installa per l'utente in `~/.local`, senza sudo: programma,
+lanciatore e icona. Per farne il programma dei PDF c'è «Associa le estensioni» nella pagina di
+Cannocchiale in Plancia, oppure `xdg-mime default io.github.andreae75.Cannocchiale.desktop application/pdf`.
 
 Il codice è scritto con l'aiuto dell'IA (Claude). Licenza MIT.

@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Cannocchiale
+Comment=Visualizzatore di documenti PDF
+Comment[en]=PDF document viewer
+Exec=cannocchiale %F
+Icon=io.github.andreae75.Cannocchiale
+Terminal=false
+Categories=Office;Viewer;
+MimeType=application/pdf;
+StartupNotify=true
