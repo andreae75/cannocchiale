@@ -156,7 +156,7 @@ pub fn nuova(app: &gtk::Application) -> Rc<Finestra> {
     let meno = bottone("zoom-out-symbolic", t(Testo::Riduci), "win.meno");
     let piu = bottone("zoom-in-symbolic", t(Testo::Ingrandisci), "win.piu");
     let larghezza = bottone("zoom-fit-best-symbolic", t(Testo::PaginaIntera), "win.larghezza");
-    let stampa = bottone("printer-symbolic", t(Testo::Stampa), "win.stampa");
+    let stampa = bottone("document-print-symbolic", t(Testo::Stampa), "win.stampa");
     let ricarica = bottone("view-refresh-symbolic", t(Testo::Ricarica), "win.ricarica");
     let intero = bottone("view-fullscreen-symbolic", t(Testo::SchermoIntero), "win.intero");
     let impostazioni = bottone("emblem-system-symbolic", t(Testo::Impostazioni), "win.impostazioni");
